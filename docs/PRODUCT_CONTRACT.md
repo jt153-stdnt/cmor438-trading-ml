@@ -63,11 +63,11 @@ One dataset: **daily U.S. Treasury constant-maturity yields** from FRED.
 | Linear regression | Regression | Yes | HAR-style linear model on past realized vol is the standard volatility baseline | Notebook 02 |
 | Logistic regression | Classification | Yes | Models log-odds of a high-vol month as linear in features; outputs probabilities | Notebook 03 |
 | Nearest neighbors | Regression, Classification | Yes | Similar past market states may precede similar volatility | Notebooks 02, 03 |
-| Support vector machines and kernels | Classification | Yes (linear, classification only) | Max-margin linear separator for the binary label; the course SVM is a classifier, so it is not used for regression. Kernel SVMs are not implemented: the course SVM is linear, and nonlinear effects are covered by trees, forests, and neural networks. | Notebook 03 |
+| Support vector machines and kernels | — | Not implemented | Not required by the final rubric. The classification task is covered by logistic regression, kNN, trees, ensembles, and neural networks. | — |
 | Decision trees | Regression, Classification | Yes | Captures thresholds such as "vol is high only when the curve is inverted" | Notebooks 02, 03 |
-| Ensembles | Regression, Classification | Yes (random forest) | Averaging bootstrapped trees reduces single-tree variance | Notebooks 02, 03 |
+| Ensembles | Regression, Classification | Yes (random forest; gradient boosting) | Averaging bootstrapped trees reduces single-tree variance; gradient boosting fits each new tree to the previous trees' errors, reducing bias | Notebooks 02, 03 |
 | Neural networks | Regression, Classification | Yes | Can learn nonlinear effects, e.g., vol behaving differently near the zero bound | Notebooks 02, 03 |
-| Clustering | Unsupervised | Yes (k-means) | Groups days into curve regimes in factor space | Notebook 04 |
+| Clustering | Unsupervised | Yes (k-means; DBSCAN) | k-means groups days into a chosen number of curve regimes; DBSCAN finds dense regimes without fixing their number and labels isolated stress days as noise | Notebook 04 |
 | Dimensionality reduction | Unsupervised, feature engineering | Yes (PCA) | Yield changes across maturities are highly correlated; PCA recovers level, slope, curvature | Notebook 04 |
 
 ## Evaluation contract
