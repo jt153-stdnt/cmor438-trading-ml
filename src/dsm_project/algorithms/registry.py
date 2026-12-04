@@ -6,6 +6,10 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.knn import (
+    KNeighborsClassifier,
+    KNeighborsRegressor,
+)
 from dsm_project.algorithms.student.linear import GradientDescentLinearRegression
 from dsm_project.algorithms.student.logistic import GradientDescentLogisticRegression
 
@@ -18,6 +22,8 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_linear_regression": BatchLinearRegressor,
     "student_linear_regression": GradientDescentLinearRegression,
     "student_logistic_regression": GradientDescentLogisticRegression,
+    "student_knn_regressor": KNeighborsRegressor,
+    "student_knn_classifier": KNeighborsClassifier,
 }
 
 
