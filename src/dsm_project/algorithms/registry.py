@@ -12,6 +12,10 @@ from dsm_project.algorithms.student.knn import (
 )
 from dsm_project.algorithms.student.linear import GradientDescentLinearRegression
 from dsm_project.algorithms.student.logistic import GradientDescentLogisticRegression
+from dsm_project.algorithms.student.trees import (
+    DecisionTreeClassifier,
+    DecisionTreeRegressor,
+)
 
 EstimatorFactory = Callable[..., Any]
 
@@ -24,6 +28,8 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "student_logistic_regression": GradientDescentLogisticRegression,
     "student_knn_regressor": KNeighborsRegressor,
     "student_knn_classifier": KNeighborsClassifier,
+    "student_tree_regressor": DecisionTreeRegressor,
+    "student_tree_classifier": DecisionTreeClassifier,
 }
 
 
