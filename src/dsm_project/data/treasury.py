@@ -14,6 +14,7 @@ from dsm_project.contracts import (
     TaskDefinition,
     TaskKind,
 )
+from dsm_project.data.splits import add_high_vol_label, assign_partitions
 
 # Treasury maturities, shortest to longest
 YIELD_COLUMNS = (
@@ -120,6 +121,20 @@ class TreasuryYieldAdapter:
         yields = clean_yields(raw)
         validate_yields(yields)
         features = add_features(yields)
+        split = config.split
+        partition = assign_partitions(
+            features["observation_date"],
+            train_end=str(split["train_end"]),
+            validation_end=str(split["validation_end"]),
+            gap=FORWARD_HORIZON,
+        )
+        features = features.assign(partition=partition)
+        features = features[features["partition"] != "gap"].reset_index(drop=True)
+        features, _threshold = add_high_vol_label(
+            features,
+            target=str(config.tasks["regression"]["target"]),
+            quantile=float(split.get("high_vol_quantile", 0.67)),
+        )
         tasks = {
             "regression": TaskDefinition(
                 name=str(config.tasks["regression"]["name"]),
@@ -127,6 +142,13 @@ class TreasuryYieldAdapter:
                 feature_columns=REGRESSION_FEATURES,
                 target_column=str(config.tasks["regression"]["target"]),
                 metric=str(config.tasks["regression"]["metric"]),
+            ),
+            "classification": TaskDefinition(
+                name=str(config.tasks["classification"]["name"]),
+                kind=TaskKind.CLASSIFICATION,
+                feature_columns=REGRESSION_FEATURES,
+                target_column=str(config.tasks["classification"]["target"]),
+                metric=str(config.tasks["classification"]["metric"]),
             ),
             "unsupervised": TaskDefinition(
                 name=str(config.tasks["unsupervised"]["name"]),
