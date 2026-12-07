@@ -6,6 +6,10 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.boosting import (
+    GradientBoostingClassifier,
+    GradientBoostingRegressor,
+)
 from dsm_project.algorithms.student.forest import (
     RandomForestClassifier,
     RandomForestRegressor,
@@ -36,6 +40,8 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "student_tree_classifier": DecisionTreeClassifier,
     "student_forest_regressor": RandomForestRegressor,
     "student_forest_classifier": RandomForestClassifier,
+    "student_boosting_regressor": GradientBoostingRegressor,
+    "student_boosting_classifier": GradientBoostingClassifier,
 }
 
 
