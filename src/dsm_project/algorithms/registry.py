@@ -6,6 +6,8 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.linear import GradientDescentLinearRegression
+from dsm_project.algorithms.student.logistic import GradientDescentLogisticRegression
 
 EstimatorFactory = Callable[..., Any]
 
@@ -14,6 +16,8 @@ EstimatorFactory = Callable[..., Any]
 # this mapping.
 STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_linear_regression": BatchLinearRegressor,
+    "student_linear_regression": GradientDescentLinearRegression,
+    "student_logistic_regression": GradientDescentLogisticRegression,
 }
 
 
