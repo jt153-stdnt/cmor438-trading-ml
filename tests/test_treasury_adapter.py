@@ -120,7 +120,7 @@ def test_fixture_loads_through_the_registry() -> None:
     regression = dataset.tasks["regression"]
 
     assert len(dataset.observations) > 100
-    assert set(dataset.tasks) == {"regression", "unsupervised"}
+    assert set(dataset.tasks) == {"regression", "classification", "unsupervised"}
     assert regression.target_column == "vol_fwd_21d"
     assert regression.target_column not in regression.feature_columns
     assert not dataset.observations.isna().any().any()

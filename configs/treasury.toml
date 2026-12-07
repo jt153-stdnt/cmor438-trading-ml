@@ -17,7 +17,12 @@ name = "forecast 10-year realized normal volatility over the next 21 trading day
 target = "vol_fwd_21d"
 metric = "root_mean_squared_error"
 
-# [tasks.classification] is added in the splits PR: its high-volatility
+[tasks.classification]
+name = "warn whether next month will be a high-volatility month"
+target = "high_vol"
+positive_event = "next 21-day 10Y realized vol above the training-set 67th percentile"
+metric = "balanced_accuracy"
+
 # threshold must be fit on training rows only, so the label can't exist yet.
 
 
@@ -25,8 +30,11 @@ metric = "root_mean_squared_error"
 name = "identify yield-curve factors (PCA) and curve regimes (k-means)"
 metric = "explained_variance_and_stability"
 
-# Placeholder required by config.py; replaced by date-based splits in the next PR.
 [split]
+train_end = "2012-12-31"
+validation_end = "2019-12-31"
+high_vol_quantile = 0.67
+# Required by config.py but unused: splits are by date, not random.
 random_state = 438
 test_fraction = 0.25
 # group_column = "subject_id"
