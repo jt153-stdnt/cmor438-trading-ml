@@ -20,6 +20,7 @@ from dsm_project.algorithms.student.knn import (
 )
 from dsm_project.algorithms.student.linear import GradientDescentLinearRegression
 from dsm_project.algorithms.student.logistic import GradientDescentLogisticRegression
+from dsm_project.algorithms.student.neural_net import MLPClassifier, MLPRegressor
 from dsm_project.algorithms.student.trees import (
     DecisionTreeClassifier,
     DecisionTreeRegressor,
@@ -42,6 +43,8 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "student_forest_classifier": RandomForestClassifier,
     "student_boosting_regressor": GradientBoostingRegressor,
     "student_boosting_classifier": GradientBoostingClassifier,
+    "student_neural_net_classifier": MLPClassifier,
+    "student_neural_net_regressor": MLPRegressor,
 }
 
 
