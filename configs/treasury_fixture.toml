@@ -23,7 +23,6 @@ name = "warn whether next month will be a high-volatility month"
 target = "high_vol"
 positive_event = "next 21-day 10Y realized vol above the training-set 67th percentile"
 metric = "balanced_accuracy"
-# threshold must be fit on training rows only, so the label can't exist yet.
 
 
 [tasks.unsupervised]
