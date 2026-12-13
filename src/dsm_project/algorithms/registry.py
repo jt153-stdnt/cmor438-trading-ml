@@ -14,6 +14,7 @@ from dsm_project.algorithms.student.forest import (
     RandomForestClassifier,
     RandomForestRegressor,
 )
+from dsm_project.algorithms.student.kmeans import KMeans
 from dsm_project.algorithms.student.knn import (
     KNeighborsClassifier,
     KNeighborsRegressor,
@@ -47,6 +48,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "student_neural_net_classifier": MLPClassifier,
     "student_neural_net_regressor": MLPRegressor,
     "student_pca": PCA,
+    "student_kmeans": KMeans,
 }
 
 
