@@ -10,6 +10,7 @@ from dsm_project.algorithms.student.boosting import (
     GradientBoostingClassifier,
     GradientBoostingRegressor,
 )
+from dsm_project.algorithms.student.dbscan import DBSCAN
 from dsm_project.algorithms.student.forest import (
     RandomForestClassifier,
     RandomForestRegressor,
@@ -49,6 +50,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "student_neural_net_regressor": MLPRegressor,
     "student_pca": PCA,
     "student_kmeans": KMeans,
+    "student_dbscan": DBSCAN,
 }
 
 
