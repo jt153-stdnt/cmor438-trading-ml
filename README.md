@@ -1,376 +1,131 @@
-# Data Science and Machine Learning Project Template
+# Treasury Rate-Volatility Monitor
 
-This is the starting repository for final projects in Rice University
-CMOR 438 / INDE 577. It is a small but complete machine-learning system that
-students extend throughout the semester. The goal is not merely to fit models
-in notebooks. The goal is to learn how mathematical ideas become tested,
-reviewed, reproducible, deployable, and observable software.
+**CMOR 438 final project · Judy Tsai · Rice University, Fall 2026**
 
-> **The template supplies the production shell; your team supplies the
-> scientific and product substance.** You will bring your own data, implement
-> course algorithms, write tests, compare your work with trusted libraries,
-> and promote reviewed code through an experiment-to-production workflow.
+A tested machine-learning package and five case-study notebooks that answer one
+practical question for **rates traders and risk managers**: *using only what is
+known at today's close, how volatile will the 10-year U.S. Treasury yield be
+over the next month, should we raise a high-volatility alert, and what regime
+is the market in?*
 
-Read [`ASSIGNMENT.md`](ASSIGNMENT.md) before changing the template. It defines
-the final product and, in particular, what students must write in each guided
-algorithm or multi-algorithm case study.
+Every algorithm is implemented from scratch in `src/dsm_project/algorithms/student/`,
+verified against scikit-learn, and evaluated with strictly time-ordered splits
+on 40 years of daily Federal Reserve data.
 
-## What you inherit and what you own
+## Key findings
 
-The untouched template already runs this vertical slice:
+1. **Recent volatility is hard to beat.** Carrying forward last quarter's
+   realized volatility forecasts next-month volatility as well as linear
+   regression and a neural network, on validation (2013–2019, RMSE ≈ 15 bp/yr)
+   and on the sealed test (2020–2026, RMSE ≈ 28.5 bp/yr; paired differences ≈ 0).
+   Tree-based models are reliably worse because they cannot forecast below
+   the volatility levels they were trained on.
+2. **Learned models help with *when to raise an alarm*.** A random forest
+   alert caught 73% of high-volatility days in 2020–2026 (balanced accuracy
+   0.75 vs 0.71 for a persistence rule and 0.65 for logistic regression).
+   Its rank-based scores transfer across volatility regimes better than
+   linear models do.
+3. **The yield curve has three stable factors and three recurring regimes.**
+   PCA recovers level, slope, and curvature (96% of daily variance).
+   k-means finds calm-flat, calm-steep, and stressed regimes that, although
+   found without labels, separate next-month volatility (85–96 vs 132 bp/yr).
+   DBSCAN's outlier days coincide with 1987, 1994, 1998, and 2008.
 
-```text
-configuration
-    -> validated data adapter
-    -> declared learning task
-    -> reproducible reference experiment
-    -> versioned model artifact
-    -> prediction API and small browser client
-    -> structured logs, tests, container, and CI
-```
+## Notebooks and the algorithms they use
 
-That working slice lets you observe production behavior before you change it.
-It is scaffolding, not the final project.
+Each notebook answers one question; read them in order. They are in
+[`notebooks/`](notebooks/).
 
-| The template gives you | Your team must add or replace |
-| --- | --- |
-| Package, configuration, and test structure | A specific user, question, and product contract |
-| A public offline wine-data example | Your own documented, lawful data boundary |
-| Simple baselines and one transparent linear-regression exemplar | Applicable course algorithms implemented by your team |
-| Clearly labeled scikit-learn reference experiments | Mathematical derivations and differential comparisons |
-| Artifact save/load contract | A justified model-selection and promotion decision |
-| FastAPI prediction service and minimal client | Product behavior useful to your intended user |
-| Logging, CI, container, and release workflows | Domain-specific monitoring, failure tests, and operations evidence |
+| Notebook | Question | Algorithms (student-implemented) | Task |
+|---|---|---|---|
+| [01 · Data and baselines](notebooks/01-volatility-data-and-baselines.ipynb) | What do the data support, and what does a free forecast achieve? | Training-mean and persistence baselines; block bootstrap | Regression & classification baselines |
+| [02 · Forecasting volatility](notebooks/02-forecasting-volatility.ipynb) | Do learned models beat persistence? | Linear regression, k-nearest neighbors, CART regression tree, random forest, gradient boosting, neural network (MLP) | Regression |
+| [03 · High-volatility alerts](notebooks/03-high-volatility-alerts.ipynb) | Can we warn of a turbulent month? | Logistic regression, k-nearest neighbors, CART classification tree, random forest, gradient boosting, neural network (MLP) | Classification |
+| [04 · Curve factors and regimes](notebooks/04-yield-curve-factors-and-regimes.ipynb) | What structure exists without labels? | PCA, k-means, DBSCAN | Unsupervised |
+| [05 · Final test and decision](notebooks/05-model-selection-and-final-test.ipynb) | Which forecast and alert should ship? | Pre-registered candidates from 02–03 on the sealed 2020–2026 test | Model selection |
 
-Calling a scikit-learn model does **not** satisfy an algorithm-implementation
-requirement. Reference models are measuring instruments: use them to check and
-compare student-authored code.
+## Algorithm implementations
 
-## Before you begin
+| Algorithm | Class | Source | Tests | Used in |
+|---|---|---|---|---|
+| Linear regression (gradient descent) | `GradientDescentLinearRegression` | [`linear.py`](src/dsm_project/algorithms/student/linear.py) | `tests/test_student_linear.py` | 02, 05 |
+| Logistic regression (gradient descent) | `GradientDescentLogisticRegression` | [`logistic.py`](src/dsm_project/algorithms/student/logistic.py) | `tests/test_student_logistic.py` | 03, 05 |
+| k-nearest neighbors | `KNeighborsRegressor`, `KNeighborsClassifier` | [`knn.py`](src/dsm_project/algorithms/student/knn.py) | `tests/test_student_knn.py` | 02, 03 |
+| CART decision tree | `DecisionTreeRegressor`, `DecisionTreeClassifier` | [`trees.py`](src/dsm_project/algorithms/student/trees.py) | `tests/test_student_trees.py` | 02, 03 |
+| Random forest | `RandomForestRegressor`, `RandomForestClassifier` | [`forest.py`](src/dsm_project/algorithms/student/forest.py) | `tests/test_student_forest.py` | 02, 03, 05 |
+| Gradient boosting | `GradientBoostingRegressor`, `GradientBoostingClassifier` | [`boosting.py`](src/dsm_project/algorithms/student/boosting.py) | `tests/test_student_boosting.py` | 02, 03 |
+| Neural network (MLP, backpropagation + Adam) | `MLPRegressor`, `MLPClassifier` | [`neural_net.py`](src/dsm_project/algorithms/student/neural_net.py) | `tests/test_student_neural_net.py` | 02, 03, 05 |
+| PCA (SVD) | `PCA` | [`pca.py`](src/dsm_project/algorithms/student/pca.py) | `tests/test_student_pca.py` | 04 |
+| k-means (k-means++) | `KMeans` | [`kmeans.py`](src/dsm_project/algorithms/student/kmeans.py) | `tests/test_student_kmeans.py` | 04 |
+| DBSCAN | `DBSCAN` | [`dbscan.py`](src/dsm_project/algorithms/student/dbscan.py) | `tests/test_student_dbscan.py` | 04 |
 
-Install these tools:
+All models are registered in [`src/dsm_project/algorithms/registry.py`](src/dsm_project/algorithms/registry.py)
+and created in notebooks with `create_student_algorithm(...)`. Each class has
+NumPy-style docstrings with its mathematics, type hints, input validation,
+explicit fitted attributes (ending in `_`), and a `random_state` where
+randomness is involved. Tests cover hand-computed examples, invalid inputs,
+use before fit, output shapes, reproducibility, and agreement with
+scikit-learn. SVM is not part of the required set and is not implemented.
 
-- [Git](https://git-scm.com/);
-- [uv](https://docs.astral.sh/uv/);
-- [VS Code](https://code.visualstudio.com/) with the Python and Jupyter
-  extensions; and
-- a GitHub account.
+Supporting package code written for this project:
 
-Docker is useful for the deployment milestone but is not required for the
-first setup. All commands below run in macOS Terminal, Linux shells, Windows
-PowerShell, and the VS Code terminal unless a platform-specific alternative is
-shown.
+| Component | Source | Tests |
+|---|---|---|
+| FRED Treasury data adapter (cleaning, validation, features, targets) | [`data/treasury.py`](src/dsm_project/data/treasury.py) | `tests/test_treasury_adapter.py` |
+| Date partitions with leakage gaps; training-only high-vol threshold | [`data/splits.py`](src/dsm_project/data/splits.py) | `tests/test_splits.py` |
+| Time-ordered evaluation, block bootstrap, paired comparisons, threshold choice | [`evaluation/temporal.py`](src/dsm_project/evaluation/temporal.py) | `tests/test_temporal_evaluation.py` |
 
-## 1. Create your team's repository
+## Data
 
-1. Click **Use this template** near the top of this GitHub page.
-2. Choose **Create a new repository**.
-3. Select the owner agreed upon by the team and give the repository a
-   descriptive product name.
-4. Clone the newly created repository. Do not clone this template and push
-   student work back to it.
+- **Source:** U.S. Treasury constant-maturity yields (3-month to 10-year),
+  Federal Reserve Board H.15 release via FRED (Federal Reserve Bank of
+  St. Louis). Public domain.
+- **Download** (once, before running the notebooks) and save it as
+  `data/local/treasury_yields.csv`:
+  `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO,DGS6MO,DGS1,DGS2,DGS3,DGS5,DGS7,DGS10`
+- The analysis used the copy retrieved 2026-11-14 (16,923 rows, SHA-256
+  `87a53455…`). FRED updates daily, so a later download adds rows and can
+  shift results slightly. See [`docs/DATASET_CARD.md`](docs/DATASET_CARD.md)
+  for the full checksum, field definitions, and limitations.
+- `data/local/` is git-ignored. Tests and CI use the small committed fixture
+  `data/fixtures/treasury_yields_sample.csv` and never download data.
 
-```bash
-git clone YOUR-NEW-REPOSITORY-URL
-cd YOUR-NEW-REPOSITORY-NAME
-```
+**Targets.** `vol_fwd_21d`: realized normal volatility of the 10-year yield
+over the next 21 trading days (bp per year). `high_vol`: 1 when that exceeds
+the 67th percentile of training targets (≈ 102.5 bp/yr).
 
-Each teammate clones the same team repository. Do not create unrelated copies
-for each teammate.
+**Evaluation design.** Time-ordered partitions: train 1985–2012, validation
+2013–2019 (all tuning), test 2020–2026 (used once, in notebook 05). The last
+21 rows of train and validation are dropped so no target overlaps the next
+partition. Uncertainty uses a 63-day moving-block bootstrap, because
+neighboring days' targets overlap.
 
-## 2. Build and verify the untouched environment
-
-Run these commands from the repository root:
+## Reproduce
 
 ```bash
 uv sync --locked
-uv run python scripts/setup_project.py
-uv run dsm-project verify
+uv run python scripts/setup_project.py     # installs the "DSM Project" notebook kernel
 uv run ruff check src tests scripts
 uv run pytest -q
 ```
 
-What those commands do:
+Then place the FRED file at `data/local/treasury_yields.csv`, open the
+repository folder in VS Code, select the **DSM Project** kernel, and run each
+notebook from top to bottom. Every random step uses seed 438. Each notebook
+runs in under a minute.
 
-- `uv sync --locked` creates `.venv` and installs the exact locked dependency
-  set. Do not activate the environment manually when using `uv run`.
-- `setup_project.py` verifies imports and installs the **DSM Project** notebook
-  kernel. It does not launch JupyterLab.
-- `dsm-project verify` exercises data, supervised, and unsupervised reference
-  paths.
-- Ruff checks Python quality; pytest checks units, integration boundaries, the
-  API, repository rules, and all example notebooks from clean kernels.
+## Project documents
 
-In VS Code, open the repository folder—not merely an individual notebook. When
-opening a notebook, select the **DSM Project** kernel. Do not begin project work
-until the untouched template passes locally.
+- [`docs/PRODUCT_CONTRACT.md`](docs/PRODUCT_CONTRACT.md): user, decisions, and what the product promises
+- [`docs/DATASET_CARD.md`](docs/DATASET_CARD.md): provenance, fields, checksum, limitations
+- [`docs/decisions/0001-project-scope.md`](docs/decisions/0001-project-scope.md): scope and algorithm-to-question mapping
+- [`docs/TEMPLATE_GUIDE.md`](docs/TEMPLATE_GUIDE.md): the original course template instructions
 
-## 3. Define the product before fitting a model
+## Limitations and responsible use
 
-Open a small issue for the proposal, then complete these documents in a branch:
-
-1. [`docs/PRODUCT_CONTRACT.md`](docs/PRODUCT_CONTRACT.md): intended user,
-   supported decision or investigation, prohibited uses, task-algorithm matrix,
-   evaluation rule, and system boundary.
-2. [`docs/DATASET_CARD.md`](docs/DATASET_CARD.md): source, license, observation
-   unit, sampling process, fields, targets, sensitive attributes, and limits.
-3. [`docs/TEAM_OWNERSHIP.md`](docs/TEAM_OWNERSHIP.md): individual ownership and
-   shared review responsibilities.
-4. [`docs/decisions/0001-project-scope.md`](docs/decisions/0001-project-scope.md):
-   the first durable engineering decision.
-
-Be precise about what one row represents and what information exists at the
-moment a prediction or analysis would be made. Many apparent modeling successes
-are data leakage in disguise.
-
-## 4. Bring your own data safely
-
-The repository intentionally does not assume that student data can be
-published.
-
-Start with the cross-domain catalog in
-[`docs/PUBLIC_DATA_SOURCES.md`](docs/PUBLIC_DATA_SOURCES.md). It links public
-repositories in science, health, engineering, climate, economics, society,
-transportation, geospatial analysis, and knowledge graphs, with access and
-modeling cautions for each area.
-
-1. Place local files under `data/local/`. Git ignores this directory.
-2. Copy the student configuration example.
-
-macOS, Linux, or Git Bash:
-
-```bash
-cp configs/student.toml.example configs/student.toml
-```
-
-Windows PowerShell:
-
-```powershell
-Copy-Item configs/student.toml.example configs/student.toml
-```
-
-3. Edit `configs/student.toml` with the dataset path, identifier, feature
-   columns, task targets, metrics, and split rule.
-4. Adapt `src/dsm_project/data/csv_adapter.py` or write a new adapter and
-   register it explicitly in `src/dsm_project/data/registry.py`.
-5. Add a small public, deidentified, or constructed fixture under
-   `data/fixtures/` so CI can test schema and transformations without private
-   data or credentials.
-6. Add tests for missing fields, duplicate identifiers, invalid values, and
-   leakage boundaries before training.
-
-Never commit credentials, `.env`, private data, restricted data, or large raw
-files. If data live in a database or object store, commit retrieval code and
-metadata—not secret keys or an unauthorized copy. Read [`data/README.md`](data/README.md)
-and [`SECURITY.md`](SECURITY.md) before opening the first data pull request.
-
-## 5. Implement algorithms as production code
-
-Read [`STUDENT_IMPLEMENTATION_GUIDE.md`](STUDENT_IMPLEMENTATION_GUIDE.md) before
-writing an estimator. Student-owned algorithms belong in:
-
-```text
-src/dsm_project/algorithms/student/
-```
-
-For each applicable course algorithm:
-
-1. Define the mathematical objective, inputs, fitted state, outputs,
-   assumptions, and failure conditions.
-2. Implement a typed and documented class in the student package. Use NumPy-
-   style docstrings.
-3. Add it to `STUDENT_ALGORITHMS` in
-   `src/dsm_project/algorithms/registry.py`.
-4. Test a hand-computable or analytic case.
-5. Test invalid parameters, shape boundaries, use before fitting, numerical
-   behavior, and reproducibility.
-6. Compare with a trusted implementation when objectives and conventions
-   match. A disagreement must be investigated and explained.
-7. Drive the implementation through the configured data and experiment
-   boundaries.
-8. Use a notebook to teach and visualize the evidence, not to hide reusable
-   implementation state.
-
-The included `BatchLinearRegressor` is the standard to study first. It is a
-transparent exemplar, not permission to copy and rename an implementation.
-
-## 6. Build self-contained applied case studies
-
-Follow the full
-[`notebook case-study standard`](docs/NOTEBOOK_CASE_STUDY_STANDARD.md). The goal
-is an accessible technical article backed by professional package code—not a
-code dump and not an unreviewed production system living in notebook state.
-
-The completed `examples/` notebooks cover the course families and execute in
-CI:
-
-- data and task contracts;
-- linear and logistic regression;
-- support vector machines and kernels;
-- nearest neighbors;
-- trees and ensembles;
-- neural networks;
-- model selection;
-- clustering; and
-- dimensionality reduction.
-
-Create project notebooks under `notebooks/` from
-[`00-guided-case-study-template.ipynb`](notebooks/00-guided-case-study-template.ipynb).
-Each notebook must use data analysis and machine learning to answer one real
-scientific, engineering, social, or operational question on the team's chosen
-data. It may use one algorithm or a justified mixture of algorithms. Students
-must make and defend the data, modeling, metric, diagnostic, and promotion
-choices; the template guides the sequence without supplying those answers.
-
-The notebook must define its question and notation, explain what each important
-code cell is doing and why, interpret evidence in prose, identify failures, and
-reach a bounded conclusion. It must restart successfully from top to bottom.
-Training, validation, API, and monitoring behavior belongs under `src/` or
-`scripts/`; the notebook imports that tested behavior and explains what it
-reveals.
-
-## 7. Work like a software team
-
-Start each coherent change from an issue and a current `main` branch:
-
-```bash
-git switch main
-git pull --ff-only
-git switch -c team/short-purpose
-```
-
-Make the smallest coherent change, run focused tests while working, then run
-the complete local gate:
-
-```bash
-uv run ruff check src tests scripts
-uv run pytest -q
-uv build
-git status
-```
-
-Stage only files you understand:
-
-```bash
-git add PATHS-YOU-INTEND-TO-COMMIT
-git commit -m "Describe the completed behavior"
-git push -u origin team/short-purpose
-```
-
-Open a pull request, link the issue with `Closes #NUMBER`, complete the provided
-checklist, and request a teammate review. The author explains the mathematics
-and evidence; the reviewer checks scientific meaning, leakage, interfaces,
-tests, security, and operational consequences. Merge only after CI and review
-pass. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full contract.
-
-## 8. Exercise the production path
-
-The reference commands make the software behavior visible:
-
-```bash
-# Train and save a versioned example artifact.
-uv run dsm-project train-example
-
-# Start the API with that artifact.
-uv run dsm-project serve
-```
-
-Open <http://127.0.0.1:8000> while the server is running. Useful interfaces are:
-
-- `GET /health`: service and loaded-model identity;
-- `GET /model`: artifact metadata;
-- `POST /predict`: validated inference requests; and
-- `GET /docs`: generated interactive API documentation.
-
-Stop the server with `Ctrl+C`. The final project must replace or extend this
-reference behavior so it serves the declared user and a reviewed student model.
-
-When Docker is available:
-
-```bash
-docker compose up --build
-```
-
-This creates the same service in an isolated container. The GitHub container
-workflow verifies that a clean image starts and satisfies the health contract.
-
-## 9. Promote evidence, not merely a high score
-
-Professional model selection separates at least three roles:
-
-- training data fit candidate parameters;
-- validation or cross-validation evidence guides design and selection; and
-- final test data estimate performance once after the procedure is frozen.
-
-Retain baselines and losing candidates. Report uncertainty, meaningful slices,
-failure cases, computational cost, and task-appropriate metrics. For
-classification, explain the consequences of each confusion-matrix error; for
-unsupervised work, define stability, reconstruction, density, geometry, or
-scientific utility rather than silently treating hidden labels as training
-targets.
-
-Promote a student model into the API only after its mathematical, unit,
-differential, integration, and review gates pass. Save model identity,
-configuration, feature order, data provenance, metrics, limitations, and a
-rollback target with the artifact.
-
-## 10. Operate and release the product
-
-Complete [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) and
-[`docs/OPERATIONS.md`](docs/OPERATIONS.md). Demonstrate that logs and metrics can
-answer: What failed? For which request? Under which model and data contract?
-What changed? Can the team reproduce and roll back the result?
-
-A version tag such as `v0.1.0` triggers the release workflow only after the
-team is ready. It rebuilds and verifies the project, creates source and wheel
-artifacts with checksums, and publishes a GitHub release.
-
-## Repository map
-
-| Location | Responsibility |
-| --- | --- |
-| `configs/` | Versioned experiment and data-boundary declarations |
-| `data/local/` | Ignored student data; never committed |
-| `data/fixtures/` | Small CI-safe schema and failure examples |
-| `examples/` | Completed course-topic case studies; reference only |
-| `notebooks/` | Guided, self-contained student case studies on chosen data |
-| `src/dsm_project/data/` | Adapters, validation, provenance, and tasks |
-| `src/dsm_project/algorithms/student/` | Student-authored course algorithms |
-| `src/dsm_project/algorithms/registry.py` | Explicit bridge from student code to the system |
-| `src/dsm_project/experiments/` | Repeatable experiments and trusted references |
-| `src/dsm_project/evaluation/` | Metrics and comparison evidence |
-| `src/dsm_project/artifacts/` | Versioned model save/load contract |
-| `src/dsm_project/service/` | API and minimal analytical client |
-| `src/dsm_project/monitoring/` | Structured operational evidence |
-| `scripts/` | Repeatable setup, training, and system checks |
-| `tests/` | Unit, mathematical, integration, API, notebook, and contract tests |
-| `docs/` | Product, data, model, ownership, decisions, and operations records |
-| `.github/` | Issues, pull requests, dependency updates, CI, containers, and releases |
-
-## Completion standard
-
-Use [`PROJECT_CHECKLIST.md`](PROJECT_CHECKLIST.md) as the definition of done and
-[`MILESTONES.md`](MILESTONES.md) as the recommended sequence. A strong project
-is not the one with the most algorithms or highest isolated score. It is the
-one whose mathematical claims, data boundaries, code, evidence, interfaces,
-and operational behavior agree—and can be reproduced and reviewed by someone
-outside the team.
-
-## Common mistakes to avoid
-
-- Running commands outside the repository root.
-- Selecting a global Python kernel instead of **DSM Project**.
-- Committing `data/local/`, credentials, generated artifacts, or `.env`.
-- Implementing reusable behavior only in notebooks.
-- Presenting a scikit-learn call as a student-authored algorithm.
-- Scaling or selecting features before the train/test boundary is established.
-- Repeatedly inspecting the final test set during development.
-- Merging directly to `main` without an issue, review, and passing CI.
-- Reporting one aggregate metric without baselines, uncertainty, slices, or
-  failure analysis.
-- Deploying a model without artifact identity, logs, monitoring, or rollback.
-
-If setup fails, include the command, complete error, operating system,
-`uv --version`, `uv run python --version`, and `uv run python -c "import sys;
-print(sys.executable)"` in a bug issue. Do not solve environment problems by
-installing unrelated packages globally.
+Results describe historical associations in U.S. Treasury yields and carry
+wide uncertainty in stressed markets. Event-driven shocks (e.g., March 2020)
+are not predictable from past yields. The fixed-level high-volatility label
+makes alerts rare in calm decades. These outputs are decision support for a
+risk manager, not trading advice, and should never be the sole basis for a
+trading or risk decision.
