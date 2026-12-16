@@ -100,6 +100,39 @@ the 67th percentile of training targets (≈ 102.5 bp/yr).
 partition. Uncertainty uses a 63-day moving-block bootstrap, because
 neighboring days' targets overlap.
 
+## Repository layout
+
+```text
+cmor438-trading-ml/
+├── README.md                    project overview (this file)
+├── pyproject.toml, uv.lock      declared and locked dependencies
+├── configs/
+│   ├── treasury.toml            full-data configuration (splits, tasks, metrics)
+│   └── treasury_fixture.toml    same configuration for the small CI fixture
+├── data/
+│   ├── README.md                how to obtain and place the FRED file
+│   ├── fixtures/                320-row public sample used by tests and CI
+│   └── local/                   full FRED download (git-ignored)
+├── src/dsm_project/
+│   ├── data/
+│   │   ├── treasury.py          FRED adapter: clean, validate, features, targets
+│   │   └── splits.py            date partitions, leakage gaps, high-vol label
+│   ├── algorithms/
+│   │   ├── student/             the 10 algorithm implementations (see its README)
+│   │   └── registry.py          name → class registry used by the notebooks
+│   └── evaluation/
+│       └── temporal.py          time-ordered evaluation, block bootstrap, thresholds
+├── tests/                       unit and comparison tests for every module above
+├── notebooks/                   case-study notebooks 01–05
+├── docs/                        product contract, dataset card, decision record
+├── examples/                    course reference notebooks (not part of this project)
+└── .github/workflows/           CI: lint, tests, notebook checks on every push and PR
+```
+
+Other modules under `src/dsm_project/` (`experiments`, `service`, `monitoring`,
+`artifacts`, `cli.py`) come from the course template and are kept so its tests
+keep passing; this project's analysis does not depend on them.
+
 ## Reproduce
 
 ```bash
