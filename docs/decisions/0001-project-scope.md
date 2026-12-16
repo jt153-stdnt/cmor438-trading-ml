@@ -1,6 +1,6 @@
 # ADR 0001: Project scope
 
-- Status: proposed
+- Status: accepted (2026-12-11, implemented in PRs #10–#48)
 - Date: 2026-11-15
 
 ## Context
