@@ -1,27 +1,23 @@
-# Operations and incident response
+# Operations
 
-## Service objectives
+This project is an analysis delivered as notebooks, not a deployed service, so
+it has no service-level objectives, live alerts, or on-call procedures. If the
+monitor were run in production, the operating plan would be:
 
-Define availability, latency, throughput, freshness, and model-quality
-expectations appropriate to the product.
+## Refresh
 
-## Logs and metrics
+Download the FRED file daily after the H.15 release, load it through
+`TreasuryYieldAdapter` (which rejects malformed or out-of-order data), and
+recompute features. Retrain the alert model once a year.
 
-Record which request identifiers, artifact versions, validation failures,
-latencies, error counts, feature summaries, predictions, actions, and delayed
-outcomes are observed. Never log secrets or sensitive raw records.
+## Monitoring
 
-## Alerts and diagnosis
+Track, over a rolling year: forecast RMSE against persistence, alert balanced
+accuracy against the persistence-score rule, and the realized share of
+high-volatility days (expected near one-third). See `docs/MODEL_CARD.md`.
 
-For each alert, state the signal, threshold, owner, first diagnostic query,
-likely hypotheses, and escalation path.
+## Rollback
 
-## Deployment and rollback
-
-Describe the immutable artifact, promotion evidence, deployment command,
-health check, rollback command, and data or schema compatibility boundaries.
-
-## Incident record
-
-For at least one exercised failure, preserve a timeline, competing hypotheses,
-evidence, mitigation, recovery verification, and follow-up action.
+If the random forest alert stops beating the persistence-score rule, switch to
+the persistence rule, which has no fitted parameters and cannot fail through a
+training bug.

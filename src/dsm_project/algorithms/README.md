@@ -1,23 +1,13 @@
-# Algorithm boundary
+# Algorithms
 
-This is a student implementation boundary, not a catalog of finished course
-algorithms. The template supplies simple baselines and one transparent
-batch-gradient linear regressor to demonstrate the expected interface,
-validation, documentation, fitted state, and tests. Students build the
-remaining applicable algorithms in `student/` and connect them to the system
-through `registry.py`.
+- [`student/`](student/README.md): the ten student-implemented algorithms used
+  in this project (linear and logistic regression, k-nearest neighbors, CART,
+  random forest, gradient boosting, neural network, PCA, k-means, DBSCAN).
+- `registry.py`: maps names such as `"student_kmeans"` to classes, so notebooks
+  create models with `create_student_algorithm(name, **params)`.
+- `baselines.py`, `linear.py`: simple baselines and a batch-gradient linear
+  regressor supplied by the course template, kept for the template's own tests.
 
-The scikit-learn estimators under `experiments/` are trusted references. Use
-them for differential tests and empirical comparisons; do not relabel them as
-student implementations.
-
-Every new estimator needs:
-
-- a mathematical specification;
-- typed, documented public behavior;
-- ordinary, boundary, and invalid-input tests;
-- analytically checkable cases;
-- a trusted differential comparison when one exists;
-- reproducible randomness;
-- numerical and computational limitations; and
-- a worked example using the project data boundary.
+scikit-learn estimators are used only as trusted references, in the tests and
+in Section 6 of each notebook; they are never presented as student
+implementations.
